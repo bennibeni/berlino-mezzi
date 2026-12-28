@@ -1,0 +1,36 @@
+{
+  "name": "berlino-mezzi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Spostamenti con i mezzi pubblici tra i luoghi di interesse di Berlino",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test test/*.test.mjs",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm test && npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/sofia-sans": "6.0.0",
+    "@fontsource-variable/sofia-sans-condensed": "6.0.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "prettier": "3.9.10",
+    "tailwindcss": "^4"
+  }
+}

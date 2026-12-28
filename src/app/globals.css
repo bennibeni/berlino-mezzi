@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+/* Le piastrelle petrolio sono quelle della U-Bahn di Alexanderplatz; i nomi
+   dei luoghi stanno su una targa smaltata bianca, come in stazione. */
+:root {
+  --fondo: #e8eeec;
+  --carta: #ffffff;
+  --inchiostro: #14211f;
+  --tenue: #53635f;
+  --riga: #cbd7d3;
+  --tile: #1a5552;
+  --giallo: #ffd52e;
+  --rosso: #b3261e;
+  --verde: #1f7a45;
+  --mappa: #dfe8e5;
+  --mappa-rete: #a9bbb6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #0f1817;
+    --carta: #182422;
+    --inchiostro: #e8efed;
+    --tenue: #9fb1ac;
+    --riga: #2e3f3b;
+    --tile: #164a47;
+    --rosso: #ff8a80;
+    --verde: #6fd39a;
+    --mappa: #131f1d;
+    --mappa-rete: #3b504b;
+  }
+}
+
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-carta: var(--carta);
+  --color-inchiostro: var(--inchiostro);
+  --color-tenue: var(--tenue);
+  --color-riga: var(--riga);
+  --color-tile: var(--tile);
+  --color-giallo: var(--giallo);
+  --color-rosso: var(--rosso);
+  --color-verde: var(--verde);
+  --color-mappa: var(--mappa);
+  --font-sans: "Sofia Sans Variable", "Segoe UI", system-ui, sans-serif;
+  --font-targa:
+    "Sofia Sans Condensed Variable", "Arial Narrow", "Segoe UI", sans-serif;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--inchiostro);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+button,
+select,
+input,
+summary {
+  font: inherit;
+}
+
+button,
+select,
+summary {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--giallo);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--inchiostro);
+}
+
+/* Sulla mappa il contorno del browser abbraccerebbe punto ed etichetta. */
+[data-luogo],
+[data-luogo]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+[data-luogo]:focus-visible .anello {
+  stroke: var(--inchiostro);
+}
+
+.piastrelle {
+  background-color: var(--tile);
+  background-image:
+    linear-gradient(rgb(0 0 0 / 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(0 0 0 / 0.16) 1px, transparent 1px),
+    linear-gradient(rgb(255 255 255 / 0.05), rgb(0 0 0 / 0.08));
+  background-size:
+    100% 28px,
+    56px 100%,
+    100% 28px;
+  color: #fff;
+}
+
+.targa {
+  background: #fdfefe;
+  color: #14211f;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 2px #14211f,
+    0 2px 6px rgb(0 0 0 / 0.25);
+}
+
+.targa select {
+  appearance: none;
+  width: 100%;
+  background: transparent;
+  font-family: var(--font-targa);
+  font-size: clamp(1.45rem, 1.1rem + 1.3vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+}
+
+.targa option,
+.targa optgroup {
+  color: #14211f;
+  background: #fff;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+}
+
+/* Strisce delle transenne dei cantieri tedeschi. */
+.transenna {
+  height: 14px;
+  background: repeating-linear-gradient(
+    -55deg,
+    #c8201a 0 18px,
+    #ffffff 18px 36px
+  );
+}
+
+.cifre {
+  font-variant-numeric: tabular-nums;
+}
+
+.attesa {
+  animation: attesa 1.4s ease-in-out infinite;
+}
+
+@keyframes attesa {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.projects-footer {
+  border-top: 1px solid var(--riga);
+  padding: 18px;
+  text-align: center;
+  font: 600 17px var(--font-sans);
+}
+
+.projects-footer a {
+  display: inline-block;
+  padding: 8px 14px;
+  color: var(--inchiostro);
+}
+
+.projects-footer a:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attesa {
+    animation: none;
+  }
+}
