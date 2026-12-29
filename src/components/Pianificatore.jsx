@@ -225,8 +225,14 @@ export default function Pianificatore({ iniziale, adesso }) {
                 bvg.transport.rest
               </a>
               . Rete di base rilevata il {formatoGiorno(rete.giorno)}{" "}
-              {rete.giorno.slice(0, 4)}. App indipendente creata da Beni, non
-              collegata a BVG o VBB.
+              {rete.giorno.slice(0, 4)}. Muro, settori e Sprea:{" "}
+              <a
+                className="underline"
+                href="https://gdi.berlin.de/services/wfs/berlinermauer?service=WFS&request=GetCapabilities"
+              >
+                Geoportal Berlin
+              </a>
+              . App indipendente creata da Beni, non collegata a BVG o VBB.
             </p>
           </div>
         </div>

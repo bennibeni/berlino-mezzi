@@ -14,6 +14,12 @@
   --verde: #1f7a45;
   --mappa: #dfe8e5;
   --mappa-rete: #a9bbb6;
+  --muro: #9c2f1f;
+  --acqua: #86cdf0;
+  --francese: #d3d3f1;
+  --britannico: #f3e0bd;
+  --americano: #d3e6c0;
+  --sovietico: #f2d0cb;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -28,6 +34,12 @@
     --verde: #6fd39a;
     --mappa: #131f1d;
     --mappa-rete: #3b504b;
+    --muro: #ff9a78;
+    --acqua: #2f86b3;
+    --francese: #26284a;
+    --britannico: #3d3119;
+    --americano: #20371d;
+    --sovietico: #40211f;
   }
 }
 

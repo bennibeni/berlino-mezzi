@@ -2,3 +2,6 @@ node_modules
 .next
 package-lock.json
 src/data/rete.json
+src/data/muro.json
+src/data/settori.json
+src/data/sprea.json

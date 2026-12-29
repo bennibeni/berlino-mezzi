@@ -80,3 +80,41 @@ test("l'ora di Berlino è convertita correttamente, estate e inverno", () => {
     "2027-07-12T10:00",
   );
 });
+
+test("i luoghi cadono nel settore giusto", () => {
+  const settori = JSON.parse(
+    readFileSync(new URL("../src/data/settori.json", import.meta.url)),
+  );
+  const dentro = (y, x, contorni) => {
+    let conta = false;
+    for (const c of contorni)
+      for (let i = 0, j = c.length - 1; i < c.length; j = i++) {
+        const [y1, x1] = c[i];
+        const [y2, x2] = c[j];
+        if (y1 > y !== y2 > y && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1)
+          conta = !conta;
+      }
+    return conta;
+  };
+  const attesi = {
+    casa: "francese",
+    hotel: "francese",
+    gesundbrunnen: "francese",
+    zoo: "britannico",
+    hbf: "britannico",
+    reichstag: "britannico",
+    alexanderplatz: "sovietico",
+    musei: "sovietico",
+    hackescher: "sovietico",
+    brandeburgo: "sovietico",
+    ostbahnhof: "sovietico",
+    ber: undefined,
+  };
+  for (const [id, atteso] of Object.entries(attesi)) {
+    const { lat, lon } = trovaLuogo(id);
+    const trovati = Object.keys(settori).filter((s) =>
+      dentro(lat, lon, settori[s]),
+    );
+    assert.deepEqual(trovati, atteso ? [atteso] : [], id);
+  }
+});

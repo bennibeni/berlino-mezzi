@@ -23,6 +23,13 @@ Lo stato è nell'indirizzo: `/?da=casa&a=ber&quando=2027-01-12T10:00`.
 
 ## Modificare i dati
 
+- Muro: `python scripts/aggiorna_muro.py` riscarica il tracciato del 1989 dal
+  Geoportal Berlin (licenza dl-de/zero-2-0) in `src/data/muro.json`.
+- Settori: `python scripts/aggiorna_settori.py` (richiede `pip install
+shapely`) unisce i quartieri di oggi in `src/data/settori.json`. Va eseguito
+  dopo lo script del Muro.
+- Sprea: `python scripts/aggiorna_sprea.py`, stessa fonte, in
+  `src/data/sprea.json`.
 - Luoghi: `src/data/luoghi.js`.
 - Cantieri: `src/data/cantieri.js` (agiscono solo sulla stima).
 - Rete: `python scripts/aggiorna_rete.py 2026-12-29`, scegliendo un giorno

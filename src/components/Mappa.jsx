@@ -2,7 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LUOGHI } from "@/data/luoghi";
+import muro from "@/data/muro.json";
 import rete from "@/data/rete.json";
+import settori from "@/data/settori.json";
+import sprea from "@/data/sprea.json";
 import { coloreLinea } from "@/lib/linee";
 import { percorsoLinea } from "@/lib/pianifica";
 
@@ -41,6 +44,18 @@ const SFONDO = Object.values(
       ]),
   ),
 );
+const MURO = muro.map(traccia).join("");
+const SPREA = sprea.map(traccia).join("Z") + "Z";
+const SETTORI = [
+  ["francese", "Francese"],
+  ["britannico", "Britannico"],
+  ["americano", "Americano"],
+  ["sovietico", "Sovietico"],
+].map(([id, nome]) => ({
+  id,
+  nome,
+  d: settori[id].map(traccia).join("Z") + "Z",
+}));
 const POSTI = LUOGHI.map((l) => {
   const [x, y] = proietta([l.lat, l.lon]);
   return { ...l, x, y };
@@ -108,10 +123,26 @@ function etichette(vista, misura, estremi) {
   return scelte;
 }
 
+function Interruttore({ attivo, onCambia, children }) {
+  return (
+    <label className="flex min-h-9 cursor-pointer items-center gap-2">
+      <input
+        type="checkbox"
+        checked={attivo}
+        onChange={(e) => onCambia(e.target.checked)}
+        className="accent-tile size-4"
+      />
+      {children}
+    </label>
+  );
+}
+
 export default function Mappa({ viaggio, da, a, onScegliMeta }) {
   const contenitore = useRef(null);
   const [misura, setMisura] = useState({ w: 800, h: 520 });
   const [spostata, setSpostata] = useState(null);
+  const [conMuro, setConMuro] = useState(true);
+  const [conSettori, setConSettori] = useState(true);
   const [animata, setAnimata] = useState(null);
   const presa = useRef(null);
   const ultima = useRef(null);
@@ -218,178 +249,243 @@ export default function Mappa({ viaggio, da, a, onScegliMeta }) {
   };
 
   return (
-    <div
-      ref={contenitore}
-      className="border-riga bg-mappa relative h-[56vh] min-h-[340px] overflow-hidden rounded-md border lg:h-[60vh]"
-    >
-      <svg
-        className="absolute inset-0 size-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
-        viewBox={`${vista.x - vista.w / 2} ${vista.y - h / 2} ${vista.w} ${h}`}
-        onPointerDown={giu}
-        onPointerMove={sposta}
-        onPointerUp={su}
-        onPointerCancel={su}
-        role="group"
-        aria-label="Mappa della rete con i luoghi e il viaggio scelto"
+    <div>
+      <div
+        ref={contenitore}
+        className="border-riga bg-mappa relative h-[56vh] min-h-[340px] overflow-hidden rounded-md border lg:h-[60vh]"
       >
-        <g
-          fill="none"
-          stroke="var(--mappa-rete)"
-          strokeLinejoin="round"
-          aria-hidden="true"
+        <svg
+          className="absolute inset-0 size-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
+          viewBox={`${vista.x - vista.w / 2} ${vista.y - h / 2} ${vista.w} ${h}`}
+          onPointerDown={giu}
+          onPointerMove={sposta}
+          onPointerUp={su}
+          onPointerCancel={su}
+          role="group"
+          aria-label="Mappa della rete con i luoghi e il viaggio scelto"
         >
-          {SFONDO.map((l) => (
-            <path
-              key={l.linea}
-              d={l.d}
-              strokeWidth={l.spessore * u}
-              opacity="0.75"
-            />
-          ))}
-        </g>
-        <g
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          {viaggio?.tratte.map((t, i) => {
-            const d = traccia(t.percorso);
-            return t.modo === "mezzo" ? (
-              <g key={i}>
-                <path d={d} stroke="var(--carta)" strokeWidth={11 * u} />
-                <path
-                  d={d}
-                  stroke={coloreLinea(t.linea, t.tipo)}
-                  strokeWidth={6.5 * u}
-                />
-              </g>
-            ) : (
+          {conSettori &&
+            SETTORI.map((s) => (
               <path
-                key={i}
-                d={d}
-                stroke="var(--inchiostro)"
-                strokeWidth={3.5 * u}
-                strokeDasharray={`0 ${7 * u}`}
+                key={s.id}
+                d={s.d}
+                fill={`var(--${s.id})`}
+                fillRule="evenodd"
+                stroke={`var(--${s.id})`}
+                strokeWidth={u}
+                aria-hidden="true"
               />
-            );
-          })}
-          {viaggio?.tratte
-            .filter((t) => t.modo === "mezzo")
-            .flatMap((t) => [t.percorso[0], t.percorso.at(-1)])
-            .map((p, i) => {
-              const [x, y] = proietta(p);
-              return (
-                <circle
+            ))}
+          {/* Il bordo tiene visibile il fiume anche quando la mappa è lontana. */}
+          <path
+            d={SPREA}
+            fill="var(--acqua)"
+            fillRule="evenodd"
+            stroke="var(--acqua)"
+            strokeWidth={1.5 * u}
+            strokeLinejoin="round"
+            aria-hidden="true"
+          />
+          <g
+            fill="none"
+            stroke="var(--mappa-rete)"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            {SFONDO.map((l) => (
+              <path
+                key={l.linea}
+                d={l.d}
+                strokeWidth={l.spessore * u}
+                opacity="0.75"
+              />
+            ))}
+          </g>
+          {conMuro && (
+            <path
+              d={MURO}
+              fill="none"
+              stroke="var(--muro)"
+              strokeWidth={3 * u}
+              strokeDasharray={`${9 * u} ${5 * u}`}
+              strokeLinejoin="round"
+              aria-hidden="true"
+            />
+          )}
+          <g
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            {viaggio?.tratte.map((t, i) => {
+              const d = traccia(t.percorso);
+              return t.modo === "mezzo" ? (
+                <g key={i}>
+                  <path d={d} stroke="var(--carta)" strokeWidth={11 * u} />
+                  <path
+                    d={d}
+                    stroke={coloreLinea(t.linea, t.tipo)}
+                    strokeWidth={6.5 * u}
+                  />
+                </g>
+              ) : (
+                <path
                   key={i}
-                  cx={x}
-                  cy={y}
-                  r={5 * u}
-                  fill="var(--carta)"
+                  d={d}
                   stroke="var(--inchiostro)"
-                  strokeWidth={2 * u}
+                  strokeWidth={3.5 * u}
+                  strokeDasharray={`0 ${7 * u}`}
                 />
               );
             })}
-        </g>
-        {ordinati.map((p) => {
-          const estremo = p.id === da || p.id === a;
-          const n = nomi.get(p.id);
-          const scegli = () => !estremo && onScegliMeta(p.id);
-          return (
-            <g
-              key={p.id}
-              data-luogo={p.id}
-              // Il clic non prende il focus, che resta alla tastiera.
-              onMouseDown={(e) => e.preventDefault()}
-              role="button"
-              tabIndex={estremo ? -1 : 0}
-              aria-disabled={estremo}
-              aria-label={
-                estremo ? p.nome : `${p.nome}: imposta come destinazione`
-              }
-              className={estremo ? "" : "cursor-pointer"}
-              onClick={scegli}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  scegli();
-                }
-              }}
-            >
-              <circle
-                cx={p.x}
-                cy={p.y}
-                r={14 * u}
-                fill="transparent"
-                className="anello"
-                strokeWidth={3 * u}
-              />
-              <circle
-                cx={p.x}
-                cy={p.y}
-                r={(estremo ? 8 : 5) * u}
-                fill={estremo ? "var(--giallo)" : "var(--tile)"}
-                stroke={estremo ? "#14211f" : "var(--carta)"}
-                strokeWidth={(estremo ? 3 : 1.5) * u}
-              />
-              {n && (
-                <g
-                  transform={`translate(${vista.x + n.x * u} ${vista.y + n.y * u}) scale(${u})`}
-                >
-                  <rect
-                    width={n.largo}
-                    height={n.alto}
-                    rx="3"
-                    fill={n.forte ? "#fdfefe" : "var(--mappa)"}
-                    fillOpacity={n.forte ? 1 : 0.8}
-                    stroke={n.forte ? "#14211f" : "none"}
-                    strokeWidth="1.5"
+            {viaggio?.tratte
+              .filter((t) => t.modo === "mezzo")
+              .flatMap((t) => [t.percorso[0], t.percorso.at(-1)])
+              .map((p, i) => {
+                const [x, y] = proietta(p);
+                return (
+                  <circle
+                    key={i}
+                    cx={x}
+                    cy={y}
+                    r={5 * u}
+                    fill="var(--carta)"
+                    stroke="var(--inchiostro)"
+                    strokeWidth={2 * u}
                   />
-                  <text
-                    x={n.largo / 2}
-                    y={n.alto / 2}
-                    dy="0.36em"
-                    textAnchor="middle"
-                    fontSize={n.forte ? 17 : 15}
-                    fontWeight={n.forte ? 700 : 550}
-                    fill={n.forte ? "#14211f" : "var(--inchiostro)"}
-                    className="font-targa"
+                );
+              })}
+          </g>
+          {ordinati.map((p) => {
+            const estremo = p.id === da || p.id === a;
+            const n = nomi.get(p.id);
+            const scegli = () => !estremo && onScegliMeta(p.id);
+            return (
+              <g
+                key={p.id}
+                data-luogo={p.id}
+                // Il clic non prende il focus, che resta alla tastiera.
+                onMouseDown={(e) => e.preventDefault()}
+                role="button"
+                tabIndex={estremo ? -1 : 0}
+                aria-disabled={estremo}
+                aria-label={
+                  estremo ? p.nome : `${p.nome}: imposta come destinazione`
+                }
+                className={estremo ? "" : "cursor-pointer"}
+                onClick={scegli}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    scegli();
+                  }
+                }}
+              >
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={14 * u}
+                  fill="transparent"
+                  className="anello"
+                  strokeWidth={3 * u}
+                />
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={(estremo ? 8 : 5) * u}
+                  fill={estremo ? "var(--giallo)" : "var(--tile)"}
+                  stroke={estremo ? "#14211f" : "var(--carta)"}
+                  strokeWidth={(estremo ? 3 : 1.5) * u}
+                />
+                {n && (
+                  <g
+                    transform={`translate(${vista.x + n.x * u} ${vista.y + n.y * u}) scale(${u})`}
                   >
-                    {p.nome}
-                  </text>
-                </g>
-              )}
-            </g>
-          );
-        })}
-      </svg>
-      <div className="absolute right-3 bottom-3 flex gap-1.5">
-        {spostata?.meta === meta && (
+                    <rect
+                      width={n.largo}
+                      height={n.alto}
+                      rx="3"
+                      fill={n.forte ? "#fdfefe" : "var(--carta)"}
+                      fillOpacity={n.forte ? 1 : 0.7}
+                      stroke={n.forte ? "#14211f" : "none"}
+                      strokeWidth="1.5"
+                    />
+                    <text
+                      x={n.largo / 2}
+                      y={n.alto / 2}
+                      dy="0.36em"
+                      textAnchor="middle"
+                      fontSize={n.forte ? 17 : 15}
+                      fontWeight={n.forte ? 700 : 550}
+                      fill={n.forte ? "#14211f" : "var(--inchiostro)"}
+                      className="font-targa"
+                    >
+                      {p.nome}
+                    </text>
+                  </g>
+                )}
+              </g>
+            );
+          })}
+        </svg>
+        <div className="absolute right-3 bottom-3 flex gap-1.5">
+          {spostata?.meta === meta && (
+            <button
+              type="button"
+              className="border-riga bg-carta rounded border px-3 py-1.5"
+              onClick={() => setSpostata(null)}
+            >
+              Torna al viaggio
+            </button>
+          )}
           <button
             type="button"
-            className="border-riga bg-carta rounded border px-3 py-1.5"
-            onClick={() => setSpostata(null)}
+            aria-label="Allontana"
+            className="border-riga bg-carta size-10 rounded border text-xl leading-none"
+            onClick={() => zoom(1.5)}
           >
-            Torna al viaggio
+            −
           </button>
+          <button
+            type="button"
+            aria-label="Avvicina"
+            className="border-riga bg-carta size-10 rounded border text-xl leading-none"
+            onClick={() => zoom(1 / 1.5)}
+          >
+            +
+          </button>
+        </div>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-base">
+        <Interruttore attivo={conMuro} onCambia={setConMuro}>
+          <svg width="33" height="4" aria-hidden="true">
+            <path
+              d="M0 2H33"
+              stroke="var(--muro)"
+              strokeWidth="3"
+              strokeDasharray="9 3"
+            />
+          </svg>
+          Il Muro nel 1989
+        </Interruttore>
+        <Interruttore attivo={conSettori} onCambia={setConSettori}>
+          I quattro settori
+        </Interruttore>
+        {conSettori && (
+          <ul className="flex flex-wrap gap-x-4 gap-y-1">
+            {SETTORI.map((s) => (
+              <li key={s.id} className="flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="border-tenue size-4 rounded-[3px] border"
+                  style={{ background: `var(--${s.id})` }}
+                />
+                {s.nome}
+              </li>
+            ))}
+          </ul>
         )}
-        <button
-          type="button"
-          aria-label="Allontana"
-          className="border-riga bg-carta size-10 rounded border text-xl leading-none"
-          onClick={() => zoom(1.5)}
-        >
-          −
-        </button>
-        <button
-          type="button"
-          aria-label="Avvicina"
-          className="border-riga bg-carta size-10 rounded border text-xl leading-none"
-          onClick={() => zoom(1 / 1.5)}
-        >
-          +
-        </button>
       </div>
     </div>
   );
